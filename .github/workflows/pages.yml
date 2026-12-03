@@ -39,6 +39,9 @@ jobs:
           pip install -q playwright==1.58.0 pillow==11.0.0
           python -m playwright install --with-deps chromium
           python .github/pictures.py
+      - name: Refresh the plain copy of the list
+        continue-on-error: true
+        run: python .github/plain_list.py
       - name: Gather the site
         run: |
           mkdir _site

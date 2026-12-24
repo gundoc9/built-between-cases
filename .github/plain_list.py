@@ -18,7 +18,7 @@ TYPES = [
     ('Clinical references and calculators', ['Reference', 'Bedside reference', 'Cognitive aid', 'Decision support', 'Toolkit', 'Patient guide']),
     ('Teaching sites, courses and question banks', ['Teaching site', 'Course', 'Question bank', 'AI coach']),
     ('Literature and trials', ['Literature feed', 'Literature digest', 'Trials index', 'Trials atlas']),
-    ('Records and logbooks', ['ICU record', 'Logbook']),
+    ('Records and logbooks', ['ICU record', 'Logbook', 'Data capture']),
 ]
 OTHER_HEADING = 'Other tools'
 OWN_HEADING = 'My own, listed separately'

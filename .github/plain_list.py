@@ -15,7 +15,7 @@ AREA = dict(json.loads(re.search(r"const AREAS = (\[\[.*?\]\]);", text).group(1)
 # Each heading and the kinds of tool that go under it. A kind not listed here goes under Other tools, so no tool is ever dropped.
 TYPES = [
     ('Simulators', ['Simulator']),
-    ('Clinical references and calculators', ['Reference', 'Bedside reference', 'Cognitive aid', 'Decision support', 'Toolkit', 'Patient guide']),
+    ('Clinical references and calculators', ['Reference', 'Bedside reference', 'Cognitive aid', 'Decision support', 'Calculator', 'Toolkit', 'Patient guide']),
     ('Teaching sites, courses and question banks', ['Teaching site', 'Course', 'Question bank', 'AI coach']),
     ('Literature and trials', ['Literature feed', 'Literature digest', 'Trials index', 'Trials atlas']),
     ('Records and logbooks', ['ICU record', 'Logbook', 'Data capture']),

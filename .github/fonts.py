@@ -1,4 +1,4 @@
-# Downloads the page's three typefaces from Google Fonts once and stores them in fonts/,
+# Downloads the page's typefaces from Google Fonts once and stores them in fonts/,
 # with their licences, so the live page loads nothing from outside the site.
 # Run by .github/workflows/pages.yml; does nothing once fonts/fonts.css exists.
 import pathlib, re, sys, urllib.request
@@ -8,8 +8,8 @@ out = root / 'fonts'
 if (out / 'fonts.css').exists():
     print('fonts already stored')
     sys.exit(0)
-CSS = ('https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400'
-       '&family=Red+Hat+Text:wght@400..700&family=B612+Mono:wght@400;700&display=swap')
+CSS = ('https://fonts.googleapis.com/css2?family=Besley:wght@400..900&family=Caveat:wght@400..700'
+       '&family=Sofia+Sans:wght@1..1000&family=Sofia+Sans+Condensed:wght@1..1000&display=swap')
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 
 def get(url):
@@ -31,10 +31,10 @@ for subset, block in re.findall(r'/\* ([\w-]+) \*/\s*(@font-face\s*\{[^}]*\})', 
     print('saved', name)
 if not faces:
     sys.exit('no font faces found')
-for folder in ('spectral', 'redhattext', 'b612mono'):
+for folder in ('besley', 'sofiasans', 'sofiasanscondensed', 'caveat'):
     try:
         (out / f'OFL-{folder}.txt').write_bytes(get(f'https://raw.githubusercontent.com/google/fonts/main/ofl/{folder}/OFL.txt'))
     except Exception as e:
         print('licence not fetched for', folder, e)
-(out / 'fonts.css').write_text('/* Spectral, Red Hat Text and B612 Mono, SIL Open Font License (OFL-*.txt), stored here so the page loads nothing from outside the site. */\n' + '\n'.join(faces) + '\n', encoding='utf-8')
+(out / 'fonts.css').write_text('/* Besley, Sofia Sans, Sofia Sans Condensed and Caveat, SIL Open Font License (OFL-*.txt), stored here so the page loads nothing from outside the site. */\n' + '\n'.join(faces) + '\n', encoding='utf-8')
 print(len(faces), 'faces stored')

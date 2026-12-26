@@ -1,37 +1,35 @@
 <!doctype html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
+<html lang="en-GB"><head><meta charset="utf-8">
+<!-- The link-preview card, 1200 x 630: the title beside the tray of labelled syringes, in chalk on the dark tray.
+     pictures.py opens this page, calls window.render with the counts and saves the picture as og-card.png. -->
 <link rel="stylesheet" href="../fonts/fonts.css">
-<style>
+<style id="st">
 html,body{margin:0}
-body{width:1200px;height:630px;overflow:hidden;box-sizing:border-box;position:relative;background:#13202A;color:#F3F5F2;padding:56px 72px 0;-webkit-font-smoothing:antialiased}
-.top{display:flex;justify-content:space-between;font-family:"B612 Mono",monospace;font-size:22px;line-height:1;color:#93A3AE}
-h1{font-family:Spectral,Georgia,serif;font-weight:600;font-size:136px;line-height:.92;letter-spacing:-.025em;margin:52px 0 0}
-.sub{font-family:Spectral,Georgia,serif;font-style:italic;font-weight:400;font-size:38px;line-height:1.24;color:#C3CDD4;margin:30px 0 0;max-width:960px}
-.ribbon{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;gap:5px}
-.ribbon i{display:block;height:100%}
-</style>
-</head>
+body{width:1200px;height:630px;overflow:hidden;position:relative;background:var(--paper) var(--grain);color:var(--ink);-webkit-font-smoothing:antialiased;font-family:"Sofia Sans",Arial,sans-serif}
+.cur{position:absolute;left:64px;top:46px;font-size:23px;line-height:1;font-weight:500;color:var(--ink-2)}
+h1{position:absolute;left:61px;top:96px;margin:0;font-family:"Besley",Georgia,serif;font-weight:800;font-size:112px;line-height:.9;letter-spacing:-.03em;white-space:nowrap}
+.sub{position:absolute;left:64px;top:424px;width:590px;margin:0;font-size:29px;line-height:1.28}
+.tot{position:absolute;left:64px;top:556px;font-size:24px;line-height:1;font-weight:700;white-space:nowrap}
+.tot span{margin-right:26px}
+.art{position:absolute;right:50px;top:32px}
+</style></head>
 <body>
-<div class="top"><span>Curated by Dr Ganesh Sivasankara</span><span id="totals"></span></div>
-<h1 id="h">Built Between<br>Cases</h1>
-<p class="sub" id="sub">Tools for anaesthesia and intensive care, built by clinicians, many of them with AI.</p>
-<div class="ribbon" id="ribbon"></div>
+<div class="cur">Curated by Dr Ganesh Sivasankara</div>
+<h1>Built<br>Between<br>Cases</h1>
+<p class="sub">Tools for anaesthesia and intensive care, built by clinicians, many of them with AI.</p>
+<div class="tot" id="tot"></div>
+<div class="art" id="art"></div>
+<script src="draw.js"></script>
 <script>
-const LIGHT = {'#076772': '#40BECF', '#735603': '#CBA553', '#863F61': '#E08DB2', '#6E4885': '#C296DD', '#195F91': '#6CB2EC',
-  '#8C4039': '#E88F85', '#505294': '#9DA3EF', '#85490F': '#DF9962', '#5D6002': '#ACB25C', '#216B3C': '#73BF88'};
-window.render = async (d) => {
-  document.getElementById('totals').textContent = d.tools + ' tools · ' + d.makers + ' makers · ' + d.countries + ' countries';
-  document.getElementById('ribbon').replaceChildren(...d.areas.map(([label, n, colour]) => {
-    const i = document.createElement('i'); i.style.flex = n + ' 1 0'; i.style.background = LIGHT[colour.toUpperCase()] || colour; return i;
-  }));
+document.getElementById('st').textContent += DRAW_CSS;
+document.body.insertAdjacentHTML('afterbegin', DEFS);
+window.render = async d => {
+  document.getElementById('tot').innerHTML = `<span>${d.tools} tools</span><span>${d.makers} makers</span><span>${d.countries} countries</span>`;
+  const t = trayMarkup(d.areas), H = 566, W = Math.min(440, Math.round(H * (SW + 16) / t.TH)), art = document.getElementById('art');
+  art.style.width = W + 'px'; art.style.height = H + 'px';
+  art.innerHTML = t.svg; art.firstChild.setAttribute('width', W); art.firstChild.setAttribute('height', H);
+  await Promise.all(['800 112px Besley', '400 29px "Sofia Sans"', '500 23px "Sofia Sans"', '700 24px "Sofia Sans"', '750 18px "Sofia Sans Condensed"', '600 25px Caveat'].map(f => document.fonts.load(f)));
   await document.fonts.ready;
-  const h = document.getElementById('h'), sub = document.getElementById('sub'), rib = document.getElementById('ribbon');
-  let size = 136;
-  while (sub.getBoundingClientRect().bottom > rib.getBoundingClientRect().top - 40 && size > 90) { size -= 4; h.style.fontSize = size + 'px'; }
-  return {size, gap: Math.round(rib.getBoundingClientRect().top - sub.getBoundingClientRect().bottom), fonts: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family + ' ' + f.weight + ' ' + f.style)};
+  return 'the tray in chalk, ' + d.areas.length + ' areas';
 };
-</script>
-</body>
-</html>
+</script></body></html>

@@ -8,10 +8,11 @@ root = pathlib.Path(__file__).resolve().parent.parent
 page = root / 'index.html'
 data = json.loads(re.search(r'<script id="hub-data" type="application/json">(.*?)</script>', page.read_text(encoding='utf-8'), re.S).group(1))
 tools = [t for t in data['tools'] if not t.get('mine')]  # the curator's own are listed separately and left out of the counts
-AREAS = [('airway', 'Airway', '#076772'), ('regional', 'Regional & access', '#735603'), ('drugs', 'Drugs & TIVA', '#863F61'),
-         ('eeg', 'EEG & monitors', '#6E4885'), ('vent', 'Ventilation', '#195F91'), ('heart', 'Heart, blood & echo', '#8C4039'),
-         ('icu', 'Intensive care', '#505294'), ('safety', 'Crisis & safety', '#85490F'), ('periop', 'Before & after surgery', '#5D6002'),
-         ('learning', 'Learning & practice', '#216B3C')]
+# each area with the colour of its syringe label on the page ('stripe' is the red and white striped one)
+AREAS = [('airway', 'Airway', '#A3D963'), ('regional', 'Regional & access', '#C2B8AB'), ('drugs', 'Drugs & TIVA', '#FFE600'),
+         ('eeg', 'EEG & monitors', '#FF8200'), ('vent', 'Ventilation', '#FF5A4F'), ('heart', 'Heart, blood & echo', '#DEBFD9'),
+         ('icu', 'Intensive care', '#85C7E3'), ('safety', 'Crisis & safety', 'stripe'), ('periop', 'Before & after surgery', '#EDC282'),
+         ('learning', 'Learning & practice', '#FFFFFF')]
 summary = {
     'tools': len(tools),
     'makers': len({t['maker'] for t in tools}),
@@ -29,6 +30,8 @@ with sync_playwright() as p:
     print('card', card.evaluate('d => window.render(d)', summary))
     card.wait_for_timeout(300)
     card.screenshot(path=str(root / 'og-card.png'))
+    # the chalk grain makes a heavy file; 256 colours looks the same and keeps the card light enough for every app's link preview
+    Image.open(root / 'og-card.png').convert('RGB').quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(root / 'og-card.png', optimize=True)
     icon = browser.new_context(viewport={'width': 180, 'height': 180}, device_scale_factor=3).new_page()
     icon.goto(base + '.github/icon.html', wait_until='networkidle')
     print('icon', icon.evaluate('d => window.render(d)', summary))

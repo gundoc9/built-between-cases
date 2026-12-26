@@ -6,10 +6,10 @@ Live at https://ganeshsivasankara.com/built-between-cases/
 
 Curated by Dr Ganesh Sivasankara. To suggest a tool or a correction, write to ganesh@ganeshsivasankara.com.
 
-The page is `index.html`. Every upload to this repository republishes it, and the link-preview picture and the phone picture for the My work page are redrawn automatically.
+The page is `index.html`. Every upload to this repository republishes it, and the link-preview picture, the Home Screen icon and the phone picture for the My work page are redrawn automatically.
 
 The page also carries a plain copy of the list, grouped by type, for search tools that read a page without running its script; in a browser the usual index replaces it. The publish step refreshes the copy each time the page goes live (`.github/plain_list.py`).
 
-The fonts (Spectral, Red Hat Text and B612 Mono, SIL Open Font License) are stored in `fonts/`, so the page loads nothing from outside the site.
+The fonts (Besley, Sofia Sans, Sofia Sans Condensed and Caveat, SIL Open Font License) are stored in `fonts/`, so the page loads nothing from outside the site.
 
 The list itself is released under CC0: copy it and reuse it freely. Each tool keeps its own licence.

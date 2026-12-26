@@ -1,35 +1,31 @@
 <!doctype html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<link rel="stylesheet" href="../fonts/fonts.css">
-<style>
+<html lang="en-GB"><head><meta charset="utf-8">
+<!-- The Home Screen icon, 180 x 180: three labelled syringes in chalk on the dark tray, drawn heavier than on the page
+     so they hold at icon size. pictures.py opens this page, calls window.render and saves the picture as icon.png. -->
+<style id="st">
 html,body{margin:0}
-body{width:180px;height:180px;overflow:hidden;position:relative;background:#13202A;-webkit-font-smoothing:antialiased}
-h1{position:absolute;left:18px;top:24px;margin:0;font-family:Spectral,Georgia,serif;font-weight:600;font-size:37px;line-height:.93;letter-spacing:-.02em;color:#F3F5F2;white-space:nowrap}
-.ribbon{position:absolute;left:0;right:0;bottom:0;height:24px;display:flex;gap:2px}
-.ribbon i{display:block;height:100%}
-</style>
-</head>
+body{width:180px;height:180px;overflow:hidden;position:relative;background:var(--paper) var(--grain)}
+</style></head>
 <body>
-<h1 id="h">Built<br>Between<br>Cases</h1>
-<div class="ribbon" id="ribbon"></div>
+<script src="draw.js"></script>
 <script>
-const LIGHT = {'#076772': '#40BECF', '#735603': '#CBA553', '#863F61': '#E08DB2', '#6E4885': '#C296DD', '#195F91': '#6CB2EC',
-  '#8C4039': '#E88F85', '#505294': '#9DA3EF', '#85490F': '#DF9962', '#5D6002': '#ACB25C', '#216B3C': '#73BF88'};
-window.render = async (d) => {
-  document.getElementById('ribbon').replaceChildren(...d.areas.map(([label, n, colour]) => {
-    const i = document.createElement('i'); i.style.flex = n + ' 1 0'; i.style.background = LIGHT[colour.toUpperCase()] || colour; return i;
-  }));
-  await document.fonts.ready;
-  const h = document.getElementById('h');
-  let size = 37;
-  while (h.getBoundingClientRect().width > 180 - 36 && size > 26) { size -= 1; h.style.fontSize = size + 'px'; }
-  const room = 180 - 24, box = h.getBoundingClientRect();
-  h.style.top = Math.round((room - box.height) / 2) + 'px';
-  const b = h.getBoundingClientRect();
-  return {size, box: [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]};
+document.getElementById('st').textContent += DRAW_CSS + '.ln{stroke-width:3.3}.fi{stroke-width:1.4}.lb{stroke-width:1.5}';
+document.body.insertAdjacentHTML('afterbegin', DEFS);
+function big(y, H, col, x0, Lb, rot, f){
+  const Lp = 22, xf = x0 + 8 + Lp, xb = xf + 9, xe = xb + Lb, cy = y + H / 2, rod = H * .26;
+  const barrel = `M${xb} ${y} H${xe - 7} Q${xe} ${y} ${xe} ${y + 7} V${y + H - 7} Q${xe} ${y + H} ${xe - 7} ${y + H} H${xb} Z`;
+  return `<g transform="rotate(${rot} 90 ${cy})"><path class="body" d="${barrel}"/><g filter="url(#pencil${f})">`
+    + `<rect class="fi" x="${x0}" y="${cy - H * .42}" width="8" height="${H * .84}" rx="3.2"/>`
+    + `<path class="ln" d="M${x0 + 8} ${cy - rod / 2} H${xb + 8} M${x0 + 8} ${cy + rod / 2} H${xb + 8}"/>`
+    + `<rect class="fi" x="${xf}" y="${y - 7}" width="9" height="${H + 14}" rx="3.4"/><path class="ln" d="${barrel}"/>`
+    + `<path class="ln" d="M${xe} ${cy - 5.5} L${xe + 6} ${cy - 3.6} H${xe + 12} M${xe} ${cy + 5.5} L${xe + 6} ${cy + 3.6} H${xe + 12}"/>`
+    + `<rect class="fi" x="${xe + 11}" y="${cy - 6.5}" width="11" height="13" rx="3"/></g>`
+    + `<rect class="lbase" x="${xb + 10}" y="${y + 5}" width="${Lb - 30}" height="${H - 10}" fill="${col}"/><g filter="url(#crayon)"><rect x="${xb + 10}" y="${y + 5}" width="${Lb - 30}" height="${H - 10}" fill="${col}"/></g>`
+    + `<rect class="lb" x="${xb + 10}" y="${y + 5}" width="${Lb - 30}" height="${H - 10}" filter="url(#pencil2)"/></g>`;
+}
+window.render = async () => {
+  document.body.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 180 180" width="180" height="180">`
+    + big(27, 31, '#FFE600', 13, 96, -2, 1) + big(75, 31, '#FF5A4F', 20, 92, 1.5, 3) + big(123, 31, '#85C7E3', 11, 99, -1.1, 2) + `</svg>`);
+  return 'three syringes in chalk';
 };
-</script>
-</body>
-</html>
+</script></body></html>

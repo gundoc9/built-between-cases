@@ -1,8 +1,10 @@
-# Draws the link-preview card (og-card.png), the Home Screen icon (icon.png) and the phone picture used on the My work page (phone.webp).
+# Draws the link-preview card (og-card.png), the Home Screen icon (icon.png) and the phone picture used on the My work page (phone.webp),
+# and stores the page's own drawings as ready-made pictures (drawings.py).
 # Run by .github/workflows/pages.yml on every upload; the pages are served over a local web server so the stored fonts in fonts/ load.
 import functools, http.server, json, pathlib, re, sys, threading
 from playwright.sync_api import sync_playwright
 from PIL import Image
+import drawings
 
 root = pathlib.Path(__file__).resolve().parent.parent
 page = root / 'index.html'
@@ -25,6 +27,10 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_address[1]}/'
 with sync_playwright() as p:
     browser = p.chromium.launch()
+    try:
+        drawings.store(browser, base, root)  # first, so the phone picture below shows the page as readers get it
+    except Exception as e:
+        print('drawings not stored, the page draws live:', e)
     card = browser.new_page(viewport={'width': 1200, 'height': 630})
     card.goto(base + '.github/og.html', wait_until='networkidle')
     print('card', card.evaluate('d => window.render(d)', summary))

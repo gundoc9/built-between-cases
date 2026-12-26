@@ -44,7 +44,9 @@
      heart: vasopressor violet, icu: opioid blue, safety: reversal stripes, periop: anti-emetic salmon, learning: miscellaneous white */
   --l-airway:#A3D963; --l-regional:#C2B8AB; --l-drugs:#FFE600; --l-eeg:#FF8200; --l-vent:#FF5A4F;
   --l-heart:#DEBFD9; --l-icu:#85C7E3; --l-safety:#FF5A4F; --l-periop:#EDC282; --l-learning:#FFFFFF;
-  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .08 0 0 0 0 .2 0 0 0 0 .17 0 0 0 .1 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  --grain-light:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .08 0 0 0 0 .2 0 0 0 0 .17 0 0 0 .1 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  --grain-dark:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .93 0 0 0 0 .91 0 0 0 0 .87 0 0 0 .075 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  --grain:var(--grain-light);
   color-scheme:light;
 }
 [data-area="airway"]{--lc:var(--l-airway)} [data-area="regional"]{--lc:var(--l-regional)} [data-area="drugs"]{--lc:var(--l-drugs)} [data-area="eeg"]{--lc:var(--l-eeg)} [data-area="vent"]{--lc:var(--l-vent)}
@@ -76,9 +78,14 @@ h1,h2,h3{font-weight:700;text-wrap:balance}
 
 /* the tray: ten areas, ten labelled syringes; each one jumps to its area */
 .tray{margin:12px -8px 0}
-.tray svg,.grp svg,.e-strip svg{display:block;width:100%;height:auto;overflow:visible}
+.tray>svg,.grp>svg,.e-strip>svg{display:block;width:100%;height:auto;overflow:visible}
+.pd{display:none}
+.tray{position:relative}
+.tray::after{content:"";position:absolute;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;background:var(--grain-light),var(--grain-dark)}
+.wait .tray>svg,.wait .grp.draw>svg{opacity:0}
 .syr{cursor:pointer}
-.syr.go .mv{animation:slide .34s ease-out}
+.syr.go .mv,.syr.go+.look .mv{animation:slide .34s ease-out}
+.look{pointer-events:none}
 @keyframes slide{0%{transform:translateX(0)}42%{transform:translateX(13px)}100%{transform:translateX(0)}}
 .syr:focus{outline:none}
 .syr:focus-visible .hit{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4}
@@ -216,7 +223,7 @@ footer{margin-top:34px;border-top:1.5px solid var(--ink)}
   .ctl-row{margin-top:0;flex:0 0 322px}
   .tabs button{min-height:44px}
   .layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0 30px;align-items:start}
-  .grp svg{max-width:446px}
+  .grp>svg{max-width:446px}
   .row[aria-current="true"]{box-shadow:inset 4px 0 0 var(--ink);padding-left:12px}
   .side{display:block;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--ctl-h,66px) + 14px);max-height:calc(100vh - var(--ctl-h,66px) - 28px);overflow-y:auto;margin-top:14px;border:1.5px solid var(--ink);border-radius:3px;padding:16px 18px 18px;background:var(--paper)}
   .scrim,.sheet{display:none!important}
@@ -242,25 +249,29 @@ footer{margin-top:34px;border-top:1.5px solid var(--ink)}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --paper:#10241F; --ink:#ECE9DE; --ink-2:#A9B9B1; --hair:rgba(236,233,222,.26); --scrim:rgba(0,0,0,.62); --barrel:#1C3A32; --label-base:.86;
-    --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .93 0 0 0 0 .91 0 0 0 0 .87 0 0 0 .075 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+    --grain:var(--grain-dark);
     color-scheme:dark;
   }
   :root:not([data-theme="light"]) .sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ECE9DE' stroke-width='3'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
   :root:not([data-theme="light"]) .sw{box-shadow:none}
+  :root:not([data-theme="light"]) .pl{display:none}
+  :root:not([data-theme="light"]) .pd{display:inline}
 }
 :root[data-theme="dark"]{
   --paper:#10241F; --ink:#ECE9DE; --ink-2:#A9B9B1; --hair:rgba(236,233,222,.26); --scrim:rgba(0,0,0,.62); --barrel:#1C3A32; --label-base:.86;
-  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .93 0 0 0 0 .91 0 0 0 0 .87 0 0 0 .075 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  --grain:var(--grain-dark);
   color-scheme:dark;
 }
 :root[data-theme="dark"] .sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ECE9DE' stroke-width='3'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 :root[data-theme="dark"] .sw{box-shadow:none}
+:root[data-theme="dark"] .pl{display:none}
+:root[data-theme="dark"] .pd{display:inline}
 /* the switch itself: a half-filled disc and the name of the version a tap gives; shown only where scripts run */
 .top-r{display:inline-flex;align-items:center;gap:18px;flex:none}
 .top .mark{min-width:0}
 .top a{white-space:nowrap}
 @media (max-width:379px){.top{gap:8px}.top-r{gap:12px}}
-.theme{display:none;align-items:center;gap:6px;min-height:44px;padding:0 3px;margin:0 -3px;font-weight:700;white-space:nowrap}
+.theme{display:none;align-items:center;gap:6px;min-height:44px;padding:0 3px;margin:0 -3px;font-weight:700;white-space:nowrap;touch-action:manipulation}
 .js .theme{display:inline-flex}
 .theme::before{content:"";box-sizing:border-box;width:13px;height:13px;border:1.7px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
 
@@ -502,6 +513,11 @@ const OWN = ALL.filter(t => t.mine), OTHERS = ALL.filter(t => !t.mine);
   const LC = {airway: '#A3D963', regional: '#C2B8AB', drugs: '#FFE600', eeg: '#FF8200', vent: '#FF5A4F', heart: '#DEBFD9', icu: '#85C7E3', safety: 'stripe', periop: '#EDC282', learning: '#FFFFFF'};
   const sizeOf = n => n >= 10 ? 46 : n >= 7 ? 40 : n >= 4 ? 34 : n >= 3 ? 30 : n >= 2 ? 28 : 26;
   const SW = 354;
+  // The pencil and crayon effects are slow to draw on a phone, so the publish step stores the finished drawings as pictures
+  // (.github/drawings.py) and lists them in a block with the id "drawn". A drawing without a picture is drawn live, stroke by stroke.
+  let PIC = null; try { PIC = JSON.parse($('drawn').textContent); } catch (e) {}
+  const pic = (file, b, y, cls) => `<svg class="${cls}" x="${b[4]}" y="${+(y + b[5]).toFixed(3)}" width="${b[2] / PIC.scale}" height="${b[3] / PIC.scale}" viewBox="${b.slice(0, 4).join(' ')}"><image data-f="${file}" width="${PIC[file].w}" height="${PIC[file].h}"${PIC[file].here ? ` href="${PIC[file].src}"` : ''}/></svg>`;
+  const pics = (cell, y) => { const c = PIC && PIC.cells[cell]; return c ? c.label.map(b => pic('labels', b, y, 'pc')).join('') + c.ink.map(b => pic('light', b, y, 'pl') + pic('dark', b, y, 'pd')).join('') : ''; };
   function syringe(key, name, n, yTop, flat){
     const i = AREAS.findIndex(a => a[0] === key);
     let s = (i + 3) * 7919; const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647; rnd(); rnd();
@@ -517,10 +533,21 @@ const OWN = ALL.filter(t => t.mine), OTHERS = ALL.filter(t => !t.mine);
     const f = 1 + (i + 4) % 3, f2 = 1 + (i + 5) % 3;
     const barrel = `M${xb} ${yTop} H${xe - 5} Q${xe} ${yTop} ${xe} ${yTop + 5} V${yTop + H - 5} Q${xe} ${yTop + H} ${xe - 5} ${yTop + H} H${xb} Z`;
     let ticks = ''; for (let x = xe - 19, k = 0; x < xe - 4; x += 4.6, k++) ticks += `M${x.toFixed(1)} ${yTop + 1.2} v${k % 2 ? 4 : 7}`;
-    let g = `<g class="${flat ? 'syr-h' : 'syr'}" data-area="${key}" transform="rotate(${rot} ${SW / 2} ${cy})">`
-      + (flat ? '' : `<rect class="hit" x="-6" y="${(cy - Math.max(H + 14, 46) / 2).toFixed(1)}" width="${SW + 12}" height="${Math.max(H + 14, 46)}"/>`)
-      + `<g class="mv"><path class="body" d="${barrel}"/>`
-      + `<g filter="url(#pencil${f})">`
+    // my own tools: a white label with a heavy ink border, the one label that is not an area colour
+    const fill = col === 'stripe' ? 'url(#stripes)' : rev ? '#FFFFFF' : col;
+    const pad = col === 'stripe' ? 11 : rev ? 10 : 8, ps = H >= 34 ? 25 : 22;
+    const cls = flat ? 'syr-h' : 'syr', cell = (flat ? 'h:' : 't:') + key + ':' + H, turn = `transform="rotate(${rot} ${SW / 2} ${cy})"`;
+    const hit = flat ? '' : `<rect class="hit" x="-6" y="${(cy - Math.max(H + 14, 46) / 2).toFixed(1)}" width="${SW + 12}" height="${Math.max(H + 14, 46)}"/>`;
+    const body = `<path class="body" d="${barrel}"/>`, base = `<rect class="lbase" x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="${col === 'stripe' ? '#fff' : fill}"/>`;
+    const words = `<text class="lab-t" x="${lx + pad}" y="${(cy + fs * .34).toFixed(1)}" font-size="${fs}">${esc(name)}</text>`
+      + `<text class="pen-t" x="${lx + lw - pad - 1}" y="${(cy + ps * .3).toFixed(1)}" font-size="${ps}" text-anchor="end" transform="rotate(${(rnd() * 8 - 4).toFixed(1)} ${lx + lw - 16} ${cy})">${n}</text>`;
+    const ready = pics(cell, yTop);
+    // with pictures, the part to tap and the part to look at are separate, so the button is no bigger than its syringe
+    if (ready) { const look = `<g class="mv"><g ${turn}>${body}${base}</g>${ready}<g ${turn}>${words}</g></g>`;
+      return {svg: flat ? `<g class="${cls}" data-area="${key}">${look}</g>` : `<g class="${cls}" data-area="${key}"><g ${turn}>${hit}</g></g><g class="look" aria-hidden="true">${look}</g>`, H}; }
+    // drawn live: class k marks the pencil lines and class c the crayon, which is how the publish step tells them apart
+    let g = `<g class="${cls}" data-area="${key}" data-cell="${cell}" data-y="${yTop}" ${turn}>${hit}<g class="mv">${body}`
+      + `<g class="k" filter="url(#pencil${f})">`
       + `<rect class="fi" x="${x0}" y="${(cy - H * .44).toFixed(1)}" width="5" height="${(H * .88).toFixed(1)}" rx="2.2"/>`
       + `<path class="ln" d="M${x0 + 5} ${(cy - rod / 2).toFixed(1)} H${xb + 8} M${x0 + 5} ${(cy + rod / 2).toFixed(1)} H${xb + 8}"/>`
       + `<rect class="fi" x="${xf}" y="${yTop - 6}" width="5.5" height="${H + 12}" rx="2.4"/>`
@@ -528,16 +555,11 @@ const OWN = ALL.filter(t => t.mine), OTHERS = ALL.filter(t => !t.mine);
       + `<path class="ln" d="M${xe} ${cy - 5} L${xe + 6} ${cy - 3.2} H${xe + 13} M${xe} ${cy + 5} L${xe + 6} ${cy + 3.2} H${xe + 13}"/>`
       + `<rect class="fi" x="${xe + 12.5}" y="${cy - 5.5}" width="11" height="11" rx="2.6"/>`
       + `<path class="tk" d="${ticks}"/></g>`
-      + `<path class="ln" d="${barrel}" filter="url(#pencil${f2})" opacity=".42" transform="translate(.8 -.7)"/>`;
-    // my own tools: a white label with a heavy ink border, the one label that is not an area colour
-    const fill = col === 'stripe' ? 'url(#stripes)' : rev ? '#FFFFFF' : col;
-    g += `<rect class="lbase" x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="${col === 'stripe' ? '#fff' : fill}"/><g filter="url(#crayon)"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="${fill}"/></g>`;
-    if (col === 'stripe') g += `<rect x="${lx + 6}" y="${ly + 3.5}" width="${lw - 12}" height="${lh - 7}" fill="#fff"/>`;
-    g += `<rect class="lb" x="${lx}" y="${ly}" width="${lw}" height="${lh}" filter="url(#pencil${f2})"${rev ? ' style="stroke-width:3.2"' : ''}/>`;
-    const pad = col === 'stripe' ? 11 : rev ? 10 : 8, ps = H >= 34 ? 25 : 22;
-    g += `<text class="lab-t" x="${lx + pad}" y="${(cy + fs * .34).toFixed(1)}" font-size="${fs}">${esc(name)}</text>`;
-    g += `<text class="pen-t" x="${lx + lw - pad - 1}" y="${(cy + ps * .3).toFixed(1)}" font-size="${ps}" text-anchor="end" transform="rotate(${(rnd() * 8 - 4).toFixed(1)} ${lx + lw - 16} ${cy})">${n}</text>`;
-    return {svg: g + '</g></g>', H};
+      + `<path class="ln k" d="${barrel}" filter="url(#pencil${f2})" opacity=".42" transform="translate(.8 -.7)"/>`;
+    g += `${base}<g class="c" data-fill="${col === 'stripe' ? '#FF5A4F #FFFFFF' : fill}" filter="url(#crayon)"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="${fill}"/></g>`;
+    if (col === 'stripe') g += `<rect class="c" x="${lx + 6}" y="${ly + 3.5}" width="${lw - 12}" height="${lh - 7}" fill="#fff"/>`;
+    g += `<rect class="lb k" x="${lx}" y="${ly}" width="${lw}" height="${lh}" filter="url(#pencil${f2})"${rev ? ' style="stroke-width:3.2"' : ''}/>`;
+    return {svg: g + words + '</g></g>', H};
   }
   function trayMarkup(counts){
     let y = 21, body = '';
@@ -547,9 +569,12 @@ const OWN = ALL.filter(t => t.mine), OTHERS = ALL.filter(t => !t.mine);
     for (let x = 16; x < SW - 8; x += 7) hatch += `M${x} 11.5 l-4.5 5`;
     for (let yy = 22; yy < TH - 16; yy += 7) hatch += `M3.5 ${yy} l4.5 -4`;
     return `<svg viewBox="-8 0 ${SW + 16} ${TH}" role="group" aria-label="The ten areas as labelled syringes in a tray. Each one opens its area.">`
-      + `<g filter="url(#pencil1)"><rect class="ln" x="-5" y="3" width="${SW + 10}" height="${TH - 6}" rx="17" style="stroke-width:2"/><rect class="ln" x="1" y="9" width="${SW - 2}" height="${TH - 18}" rx="12" style="stroke-width:1.2"/><path class="ht" d="${hatch}"/></g>`
-      + body + `</svg>`;
+      + (pics('f:' + TH, 0) || `<g class="k" data-cell="f:${TH}" data-y="0" filter="url(#pencil1)"><rect class="ln" x="-5" y="3" width="${SW + 10}" height="${TH - 6}" rx="17" style="stroke-width:2"/><rect class="ln" x="1" y="9" width="${SW - 2}" height="${TH - 18}" rx="12" style="stroke-width:1.2"/><path class="ht" d="${hatch}"/></g>`)
+      + body
+      + (PIC ? `<svg width="1" height="1" viewBox="0 0 1 1" opacity=".01">${['light', 'dark'].map(f => pic(f, [0, 0, 1, 1, 0, 0], 0, 'pc')).join('')}</svg>` : '')  // keeps both versions' lines ready to show
+      + `</svg>`;
   }
+  const heads = new Map();  // the list's section headers, kept so that a new search or another tab puts the same ones back
   const headMarkup = (key, name, n) => { const o = syringe(key, name, n, 8, true); return `<svg viewBox="-8 0 ${SW + 16} ${o.H + 16}" aria-hidden="true" focusable="false">${o.svg}</svg>`; };
   const stripMarkup = key => { const col = LC[key], fill = col === 'stripe' ? 'url(#stripes)' : col; return `<svg viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="lbase" x="2" y="2" width="296" height="34" fill="${col === 'stripe' ? '#fff' : fill}"/><g filter="url(#crayon)"><rect x="2" y="2" width="296" height="34" fill="${fill}"/></g>${col === 'stripe' ? '<rect x="9" y="7" width="282" height="24" fill="#fff"/>' : ''}<rect class="lb" x="2" y="2" width="296" height="34" filter="url(#pencil2)"/></svg>`; };
 
@@ -611,10 +636,11 @@ const OWN = ALL.filter(t => t.mine), OTHERS = ALL.filter(t => !t.mine);
     const out = [];
     const head = (g, n) => {
       if (!g.area && !g.mine) return el('div', {class: 'grp'}, el('h2', {text: g.title}), el('span', {class: 'n', text: n}));
+      const id = (g.area || 'mine') + '|' + g.title + '|' + n; if (heads.has(id)) return heads.get(id);
       const h = el('div', {class: 'grp draw', 'data-area': g.area || null});
       h.innerHTML = headMarkup(g.area || 'mine', g.title, n);
       h.append(el('h2', {class: 'vh', text: g.title}), el('span', {class: 'vh', text: n + (n === 1 ? ' tool' : ' tools')}));
-      return h;
+      heads.set(id, h); return h;
     };
     for (const g of groups(list)) {
       if (g.maker) {
@@ -709,14 +735,35 @@ const OWN = ALL.filter(t => t.mine), OTHERS = ALL.filter(t => !t.mine);
     if (h) h.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
     else toast('Nothing in ' + AREA[a] + ' matches');
   }
-  $('tray').innerHTML = trayMarkup(counts);
+  const drawTray = () => { $('tray').innerHTML = trayMarkup(counts);
   $('tray').querySelectorAll('.syr').forEach(g => { const a = g.dataset.area;
     g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', AREA[a] + ', ' + counts[a] + (counts[a] === 1 ? ' tool' : ' tools'));
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const go = () => { if (still.matches) return jump(a); g.classList.remove('go'); void g.getBoundingClientRect(); g.classList.add('go'); setTimeout(() => jump(a), 210); };
     g.addEventListener('click', go);
-    g.addEventListener('animationend', () => g.classList.remove('go'));
-    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+    for (const part of [g, g.nextElementSibling]) if (part) part.addEventListener('animationend', () => g.classList.remove('go'));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }); };
+  drawTray();
+
+  // the pictures: the drawings show once the version the page opens in has arrived, and the other version is fetched
+  // straight after, so the switch between light and dark finds it ready
+  const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+  const got = {}, kept = [];
+  const get = f => got[f] || (got[f] = new Promise((ok, no) => {
+    const im = new Image(); kept.push(im);
+    im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => {
+      if (PIC) { PIC[f].here = true; [document, ...heads.values()].forEach(r => r.querySelectorAll('image[data-f="' + f + '"]:not([href])').forEach(e => e.setAttribute('href', PIC[f].src))); }
+      ok(); });
+    im.onerror = no; im.src = PIC[f].src; }));
+  const drawLive = () => { if (PIC) { PIC = null; heads.clear(); drawTray(); render(); } document.documentElement.classList.remove('wait'); };
+  const need = v => PIC ? Promise.race([get(v), new Promise(r => setTimeout(r, 1500))]).catch(drawLive) : Promise.resolve();
+  if (PIC) {
+    document.documentElement.classList.add('wait');
+    const first = isDark() ? 'dark' : 'light', late = setTimeout(drawLive, 6000);
+    Promise.all([get('labels'), get(first)]).then(() => { clearTimeout(late); requestAnimationFrame(() => document.documentElement.classList.remove('wait'));
+      const other = () => setTimeout(() => { if (PIC) get(first === 'dark' ? 'light' : 'dark').catch(() => {}); }, 300);
+      if (document.readyState === 'complete') other(); else addEventListener('load', other); }, () => { clearTimeout(late); drawLive(); });
+  }
 
   // light and dark: the page follows the device's setting unless the reader picks the other version with the switch in the top bar.
   // The pick is kept on this device; picking the device's own version again hands the page back to the device.
@@ -724,7 +771,7 @@ const OWN = ALL.filter(t => t.mine), OTHERS = ALL.filter(t => !t.mine);
     const root = document.documentElement, btn = $('theme'), scheme = matchMedia('(prefers-color-scheme: dark)');
     const metas = [...document.querySelectorAll('meta[name="theme-color"]')], own = metas.map(m => m.content);
     const bar = {light: (metas.find(m => /light/.test(m.media)) || {}).content, dark: (metas.find(m => /dark/.test(m.media)) || {}).content};
-    const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : scheme.matches;
+    const dark = isDark;
     const show = () => {
       btn.textContent = dark() ? 'Light' : 'Dark';
       btn.setAttribute('aria-label', dark() ? 'Switch to the light version' : 'Switch to the dark version');
@@ -732,11 +779,13 @@ const OWN = ALL.filter(t => t.mine), OTHERS = ALL.filter(t => !t.mine);
     };
     btn.addEventListener('click', () => {
       const want = dark() ? 'light' : 'dark';
-      if ((want === 'dark') === scheme.matches) { delete root.dataset.theme; try { localStorage.removeItem('bbc-theme'); } catch (e) {} }
-      else { root.dataset.theme = want; try { localStorage.setItem('bbc-theme', want); } catch (e) {} }
-      show();
+      need(want).then(() => {
+        if ((want === 'dark') === scheme.matches) { delete root.dataset.theme; try { localStorage.removeItem('bbc-theme'); } catch (e) {} }
+        else { root.dataset.theme = want; try { localStorage.setItem('bbc-theme', want); } catch (e) {} }
+        show(); });
     });
-    if (scheme.addEventListener) scheme.addEventListener('change', show); else if (scheme.addListener) scheme.addListener(show);
+    const turned = () => { show(); need(dark() ? 'dark' : 'light'); };
+    if (scheme.addEventListener) scheme.addEventListener('change', turned); else if (scheme.addListener) scheme.addListener(turned);
     show();
   })();
 
